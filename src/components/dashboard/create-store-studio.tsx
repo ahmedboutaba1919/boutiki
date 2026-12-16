@@ -72,6 +72,7 @@ export function CreateStoreStudio({ user }: { user: Profile }) {
   );
   const [newCatInput, setNewCatInput] = useState("");
   const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Load universe & design style chosen during registration (/register) if any
   useEffect(() => {
@@ -222,6 +223,7 @@ export function CreateStoreStudio({ user }: { user: Profile }) {
         ? slug.trim()
         : `boutique-${slugify(cleanName) || Date.now().toString().slice(-5)}`;
 
+    setSubmitError(null);
     setSaving(true);
     try {
       const res = await fetch("/api/dashboard/onboarding", {
@@ -248,18 +250,24 @@ export function CreateStoreStudio({ user }: { user: Profile }) {
           },
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.error || "Impossible de créer la boutique");
+        const msg =
+          data.error ||
+          `Impossible de créer la boutique (code ${res.status})`;
+        setSubmitError(msg);
+        toast.error(msg);
         setSaving(false);
         return;
       }
       toast.success(
         `Félicitations ! Votre boutique « ${cleanName} » est en ligne avec ${siteConfig.plans.free.trialDays} jours gratuits 🎉`
       );
-      window.location.assign("/dashboard");
+      window.location.replace("/dashboard?created=1");
     } catch {
-      toast.error("Erreur réseau, veuillez réessayer");
+      const msg = "Erreur réseau, veuillez réessayer";
+      setSubmitError(msg);
+      toast.error(msg);
       setSaving(false);
     }
   }
@@ -807,6 +815,12 @@ export function CreateStoreStudio({ user }: { user: Profile }) {
               </button>
             </div>
           </div>
+
+          {submitError && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700">
+              {submitError}
+            </div>
+          )}
 
           <button
             type="submit"

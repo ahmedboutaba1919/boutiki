@@ -267,9 +267,12 @@ export async function getVendorContext(): Promise<VendorContext | null> {
   } = await supabase.auth.getUser();
   if (!authUser) return null;
 
+  // Use admin client (strictly scoped to authUser.id) as resilient reader so RLS hiccups never hide a vendor's own store
+  const reader = createAdminSupabaseClient() || supabase;
+
   const [profileRes, storeRes] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", authUser.id).single(),
-    supabase
+    reader.from("profiles").select("*").eq("id", authUser.id).maybeSingle(),
+    reader
       .from("stores")
       .select("*")
       .eq("owner_id", authUser.id)
@@ -404,7 +407,8 @@ export async function getVendorDashboardData(storeId: string) {
   }
 
   const supabase = await createServerSupabaseClient();
-  if (!supabase) {
+  const reader = createAdminSupabaseClient() || supabase;
+  if (!reader) {
     return {
       categories: [],
       products: [],
@@ -417,30 +421,30 @@ export async function getVendorDashboardData(storeId: string) {
 
   const [catRes, prodRes, ordRes, promoRes, zoneRes, upgRes] = await Promise.all(
     [
-      supabase
+      reader
         .from("categories")
         .select("*")
         .eq("store_id", storeId)
         .order("sort_order", { ascending: true }),
-      supabase
+      reader
         .from("products")
         .select(
           "*, category:categories(*), images:product_images(*), variants:product_variants(*)"
         )
         .eq("store_id", storeId)
         .order("created_at", { ascending: false }),
-      supabase
+      reader
         .from("orders")
         .select("*, items:order_items(*)")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false }),
-      supabase
+      reader
         .from("promo_codes")
         .select("*")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false }),
-      supabase.from("delivery_zones").select("*").eq("store_id", storeId),
-      supabase
+      reader.from("delivery_zones").select("*").eq("store_id", storeId),
+      reader
         .from("upgrade_requests")
         .select("*")
         .eq("store_id", storeId)

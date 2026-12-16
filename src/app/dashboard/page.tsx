@@ -3,6 +3,8 @@ import { getVendorContext, getVendorDashboardData } from "@/lib/data-service";
 import { OverviewClient } from "@/components/dashboard/overview-client";
 import { CreateStoreStudio } from "@/components/dashboard/create-store-studio";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardHomePage() {
   const ctx = await getVendorContext();
   if (!ctx) redirect("/login");
