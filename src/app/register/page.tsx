@@ -88,7 +88,7 @@ export default function RegisterPage() {
         return;
       }
 
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
@@ -102,6 +102,14 @@ export default function RegisterPage() {
       if (error) {
         toast.error(error.message);
         setLoading(false);
+        return;
+      }
+
+      if (!data.session) {
+        toast.success(
+          "Compte créé ! Vérifiez votre boîte email pour confirmer votre compte, puis connectez-vous."
+        );
+        window.location.assign("/login");
         return;
       }
 

@@ -128,25 +128,47 @@ export async function PATCH(request: Request) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) return NextResponse.json({ error: "Erreur" }, { status: 500 });
 
-    const { data, error } = await supabase
+    const baseUpdate = {
+      name: input.name,
+      slug: input.slug,
+      description: input.description,
+      description_ar: input.description_ar,
+      logo_url: input.logo_url ?? null,
+      banner_url: input.banner_url ?? null,
+      primary_color: input.primary_color,
+      theme_universe: input.theme_universe || "parfum_oud_luxe",
+      whatsapp_number: normalizedWa,
+      whatsapp_template: input.whatsapp_template,
+      instagram_url: input.instagram_url || null,
+      facebook_url: input.facebook_url || null,
+      ...(input.free_delivery_threshold !== undefined
+        ? { free_delivery_threshold: input.free_delivery_threshold }
+        : {}),
+      ...(input.default_delivery_fee !== undefined
+        ? { default_delivery_fee: input.default_delivery_fee }
+        : {}),
+    };
+
+    let { data, error } = await supabase
       .from("stores")
       .update({
-        name: input.name,
-        slug: input.slug,
-        description: input.description,
-        description_ar: input.description_ar,
-        logo_url: input.logo_url ?? null,
-        banner_url: input.banner_url ?? null,
-        primary_color: input.primary_color,
-        theme_universe: input.theme_universe || "parfum_oud_luxe",
-        whatsapp_number: normalizedWa,
-        whatsapp_template: input.whatsapp_template,
-        instagram_url: input.instagram_url || null,
-        facebook_url: input.facebook_url || null,
+        ...baseUpdate,
+        customization: cleanCustomization || {},
       })
       .eq("id", ctx.store.id)
       .select()
       .single();
+
+    if (error && /customization/i.test(error.message)) {
+      const retry = await supabase
+        .from("stores")
+        .update(baseUpdate)
+        .eq("id", ctx.store.id)
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       return NextResponse.json(

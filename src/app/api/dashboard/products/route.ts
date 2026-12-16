@@ -129,23 +129,39 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: created, error } = await supabase
+    const baseProductRow = {
+      store_id: store.id,
+      category_id: input.category_id || null,
+      name: input.name,
+      name_ar: input.name_ar || null,
+      description: input.description || "",
+      description_ar: input.description_ar || null,
+      price: input.price,
+      compare_at_price: input.compare_at_price ?? null,
+      stock: input.track_stock ? (input.stock ?? 0) : null,
+      track_stock: input.track_stock,
+      is_active: input.is_active,
+    };
+
+    let { data: created, error } = await supabase
       .from("products")
       .insert({
-        store_id: store.id,
-        category_id: input.category_id || null,
-        name: input.name,
-        name_ar: input.name_ar || null,
-        description: input.description || "",
-        description_ar: input.description_ar || null,
-        price: input.price,
-        compare_at_price: input.compare_at_price ?? null,
-        stock: input.track_stock ? (input.stock ?? 0) : null,
-        track_stock: input.track_stock,
-        is_active: input.is_active,
+        ...baseProductRow,
+        is_featured: input.is_featured ?? false,
+        badge_text: input.badge_text || null,
       })
       .select()
       .single();
+
+    if (error && /(is_featured|badge_text)/i.test(error.message)) {
+      const retry = await supabase
+        .from("products")
+        .insert(baseProductRow)
+        .select()
+        .single();
+      created = retry.data;
+      error = retry.error;
+    }
 
     if (error || !created) {
       return NextResponse.json(
