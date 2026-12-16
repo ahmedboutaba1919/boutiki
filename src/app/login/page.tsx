@@ -158,12 +158,6 @@ export default function LoginPage() {
         <Link href="/" className="hover:text-[#5B3CF5]">
           ← {tCommon("home")}
         </Link>
-        <Link
-          href="/admin/login"
-          className="text-[11px] text-muted-foreground/75 hover:text-[#5B3CF5]"
-        >
-          Accès Administrateur plateforme →
-        </Link>
       </div>
     </div>
   );

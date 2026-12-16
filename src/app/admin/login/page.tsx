@@ -95,9 +95,10 @@ export default function AdminLoginPage() {
                   id="admin-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@boutiki.tn"
+                  placeholder="votre@email.com"
                   className="h-12 rounded-2xl border-white/15 bg-white/8 ps-10 text-white placeholder:text-white/40"
                 />
               </div>
@@ -113,6 +114,7 @@ export default function AdminLoginPage() {
                   id="admin-password"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -137,29 +139,6 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
-
-          {!createClient() && (
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/75">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-bold text-amber-300">Identifiants Admin locaux</p>
-                  <p className="text-[11px] text-white/60">
-                    admin@boutiki.tn • admin1234
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail("admin@boutiki.tn");
-                    setPassword("admin1234");
-                  }}
-                  className="rounded-xl bg-white/12 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-white/20 cursor-pointer"
-                >
-                  Remplir
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </main>
 
