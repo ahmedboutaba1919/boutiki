@@ -48,15 +48,23 @@ export default function LoginPage() {
       });
 
       if (error) {
-        toast.error(error.message || "Email ou mot de passe incorrect");
+        const msg = /failed to fetch/i.test(error.message || "")
+          ? "Impossible de joindre le serveur Supabase (vérifiez votre connexion ou restaurez votre projet dans Supabase)."
+          : error.message || "Email ou mot de passe incorrect";
+        toast.error(msg);
         setLoading(false);
         return;
       }
 
       toast.success("Connexion réussie !");
       window.location.assign("/dashboard");
-    } catch {
-      toast.error("Erreur de connexion, veuillez réessayer");
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "";
+      toast.error(
+        /failed to fetch/i.test(raw)
+          ? "Impossible de joindre le serveur Supabase (vérifiez votre connexion ou restaurez votre projet dans Supabase)."
+          : "Erreur de connexion, veuillez réessayer"
+      );
       setLoading(false);
     }
   }

@@ -100,7 +100,10 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        toast.error(error.message);
+        const msg = /failed to fetch/i.test(error.message || "")
+          ? "Impossible de joindre le serveur Supabase (vérifiez votre connexion ou restaurez votre projet dans Supabase)."
+          : error.message;
+        toast.error(msg);
         setLoading(false);
         return;
       }
@@ -115,8 +118,13 @@ export default function RegisterPage() {
 
       toast.success("Compte créé ! Créez maintenant votre boutique.");
       window.location.assign("/dashboard");
-    } catch {
-      toast.error("Erreur lors de la création du compte");
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "";
+      toast.error(
+        /failed to fetch/i.test(raw)
+          ? "Impossible de joindre le serveur Supabase (vérifiez votre connexion ou restaurez votre projet dans Supabase)."
+          : "Erreur lors de la création du compte"
+      );
       setLoading(false);
     }
   }
